@@ -1,0 +1,308 @@
+@font-face {
+  font-family: "Albert Sans";
+  src: url("../fontes/albert-sans.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --margem: clamp(1.25rem, 4.5vw, 4.5rem);
+  --largura: 82rem;
+  --respiro: clamp(4.5rem, 9vw, 8.5rem);
+  --topo: 4.75rem;
+  --vao: clamp(0.75rem, 1.4vw, 1.25rem);           /* o espaço entre as duas cadeiras */
+  --canto-fora: clamp(3rem, 7.5vw, 7rem);          /* canto externo de baixo, como no logo */
+  --canto-topo: clamp(1.75rem, 3.6vw, 3.25rem);
+  --canto-dentro: clamp(0.5rem, 0.9vw, 0.75rem);
+  --suave: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--topo) + 1rem); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 400 1.125rem/1.6 "Albert Sans", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3, p, ol, figure, fieldset { margin: 0; padding: 0; }
+ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+img, svg { display: block; }
+h1, h2 { font-weight: 700; letter-spacing: -0.032em; text-wrap: balance; }
+h1 { font-size: clamp(2.75rem, 5.3vw, 4.875rem); line-height: 1.02; }
+h2 { font-size: clamp(2.125rem, 3.9vw, 3.5rem); line-height: 1.06; }
+h3 { font-size: 1.375rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.012em; text-wrap: balance; }
+p { text-wrap: pretty; max-width: 60ch; }
+a { color: var(--texto-marca); text-underline-offset: 0.22em; text-decoration-thickness: 1px; touch-action: manipulation; }
+a:hover { color: var(--acao-forte); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--acao); outline-offset: 4px; border-radius: 0.25rem; }
+main:focus { outline: none; } /* recebe foco só pelo atalho "Ir para o conteúdo" */
+
+.pular { position: fixed; left: 1rem; top: -6rem; z-index: 20; padding: 0.75rem 1.25rem; border-radius: 0.5rem; background: var(--fundo); }
+.pular:focus { top: 1rem; }
+
+/* Dado que falta o cliente confirmar. Tirar a classe ao preencher. */
+.pendente { border: 2px dashed currentColor; border-radius: 0.375rem; padding: 0 0.4em; white-space: nowrap; }
+
+/* ---------- Botões */
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.65rem;
+  min-height: 3.5rem; padding: 0.75rem 1.75rem;
+  border: 2px solid transparent; border-radius: 999px;
+  font-weight: 650; line-height: 1.2; text-decoration: none; white-space: nowrap;
+  transition: background-color 0.18s, border-color 0.18s, color 0.18s;
+}
+.icone { width: 1.35em; height: 1.35em; flex: none; }
+.botao--cheio { background: var(--acao); color: var(--texto-sobre-marca); }
+.botao--cheio:hover { background: var(--acao-forte); color: var(--texto-sobre-marca); }
+.botao--claro { background: var(--fundo); color: var(--acao-forte); }
+.botao--claro:hover { background: var(--acao-clara-ativa); color: var(--acao-forte); }
+.botao--contorno { min-height: 2.875rem; padding: 0.5rem 1.25rem; border-color: var(--contorno); background: var(--fundo); color: var(--texto-marca); font-size: 1rem; }
+.botao--contorno:hover, .topo--rolou .botao--contorno { background: var(--acao); border-color: var(--acao); color: var(--texto-sobre-marca); }
+.topo--rolou .botao--contorno:hover { background: var(--acao-forte); border-color: var(--acao-forte); }
+.ligacao { display: inline-block; padding: 0.75rem 0; color: var(--texto); font-weight: 600; }
+
+/* ---------- Topo */
+.topo {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 2.25rem;
+  height: var(--topo); margin-bottom: calc(var(--topo) * -1);
+  padding-inline: max(var(--margem), (100vw - var(--largura)) / 2);
+  transition: background-color 0.25s, box-shadow 0.25s;
+}
+.topo--solido { background: var(--fundo); box-shadow: 0 1px 0 var(--divisa); }
+.topo__logo { margin-right: auto; }
+.topo__logo img { height: 3.25rem; width: auto; }
+.topo__menu { display: flex; gap: 2rem; }
+.topo__menu a { padding: 0.75rem 0; color: var(--texto); font-size: 1rem; font-weight: 550; text-decoration: none; }
+.topo__menu a:hover { text-decoration: underline; }
+
+/* ---------- Cena 3D */
+.cena { position: relative; isolation: isolate; overflow: clip; }
+.cena__tela { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: 0; }
+.cena--viva .cena__tela { opacity: 1; transition: opacity 0.7s; }
+.cena__alvo { pointer-events: none; }
+/* Plano B: a mesma cena, parada, encaixada na mesma caixa das figuras */
+.cena--parada .cena__alvo { position: relative; }
+.cena--parada .cena__alvo::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; top: 50%;
+  width: calc(min(100cqw, 110cqh) * 2.6); aspect-ratio: 1; transform: translate(-50%, -50%);
+  background: center / contain no-repeat;
+  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent); mask-image: radial-gradient(closest-side, #000 62%, transparent);
+}
+.cena--parada .cena__alvo { container-type: size; }
+.cena--parada[data-cena="claro"] .cena__alvo::before { background-image: url("../imagens/cena-clara.webp"); }
+.cena--parada[data-cena="cobalto"] .cena__alvo::before { background-image: url("../imagens/cena-cobalto.webp"); }
+
+/* ---------- Abertura */
+.abertura { background: radial-gradient(70% 75% at 72% 48%, var(--fundo) 30%, var(--cobalto-100) 100%); }
+.abertura::after { /* a sala se desfaz no branco da página */
+  content: ""; position: absolute; inset: auto 0 0; z-index: -1; height: 22%;
+  background: linear-gradient(to top, var(--fundo), transparent);
+}
+.abertura__grade {
+  display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 2rem min(4vw, 3.5rem); align-items: center;
+  max-width: calc(var(--largura) + var(--margem) * 2); min-height: min(56rem, 100svh);
+  margin: 0 auto; padding: calc(var(--topo) + 2rem) var(--margem) 5rem;
+}
+.abertura h1 span { display: block; }
+.abertura__apoio { margin-top: 1.75rem; max-width: 33em; font-size: clamp(1.1875rem, 1.45vw, 1.375rem); line-height: 1.5; color: var(--texto-suave); }
+.acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin-top: 2.25rem; }
+.abertura__registro { margin-top: 2.5rem; font-size: 1rem; color: var(--texto-suave); }
+.abertura .cena__alvo { height: min(24rem, 44svh); margin-bottom: 15svh; }
+
+.secao { scroll-margin-top: calc(1rem - var(--respiro)); padding: var(--respiro) var(--margem) 0; max-width: calc(var(--largura) + var(--margem) * 2); margin-inline: auto; }
+
+/* ---------- Duas cadeiras frente a frente: a forma vem do logo */
+.dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--vao); }
+.dupla__lado { padding: clamp(1.75rem, 4vw, 4rem); }
+.dupla__lado--esq { border-radius: var(--canto-topo) var(--canto-dentro) var(--canto-dentro) var(--canto-fora); }
+.dupla__lado--dir { border-radius: var(--canto-dentro) var(--canto-topo) var(--canto-fora) var(--canto-dentro); }
+
+/* ---------- Primeira mensagem */
+.mensagem { scroll-margin-top: -1rem; padding-top: clamp(2rem, 4vw, 4rem); }
+.mensagem .dupla { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.mensagem__escolhas { background: var(--fundo-suave); padding-bottom: clamp(2.5rem, 5.5vw, 5.5rem); }
+.mensagem__escolhas > p { margin-top: 1rem; color: var(--texto-suave); max-width: 34ch; }
+.mensagem fieldset { display: flex; flex-wrap: wrap; gap: 0.625rem; margin-top: 2rem; }
+.mensagem label { position: relative; cursor: pointer; touch-action: manipulation; }
+.mensagem input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.mensagem label span {
+  display: flex; align-items: center; min-height: 3rem; padding: 0.5rem 1.25rem;
+  border: 1.5px solid var(--contorno); border-radius: 999px; background: var(--fundo);
+  font-weight: 550; line-height: 1.2; white-space: nowrap;
+  transition: background-color 0.16s, border-color 0.16s, color 0.16s, padding 0.2s var(--suave);
+}
+/* O sinal de marcado usa a folga que o botão já tem. A soma dos espaços laterais é sempre 2.5rem:
+   se a largura mudasse, as outras opções pulariam de linha ao marcar. */
+.mensagem label span::before {
+  content: ""; position: absolute; left: 0.7rem; top: 50%; width: 0.62em; height: 0.32em; margin-top: -0.27em; opacity: 0;
+  border: solid currentColor; border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg) scale(0.4);
+  transition: opacity 0.16s, transform 0.2s var(--suave);
+}
+.mensagem label:hover span { background: var(--acao-clara-ativa); }
+.mensagem input:checked + span { padding-inline: 1.75rem 0.75rem; background: var(--acao); border-color: var(--acao); color: var(--texto-sobre-marca); }
+.mensagem input:checked + span::before { opacity: 1; transform: rotate(-45deg); }
+.mensagem input:focus-visible + span { outline: 3px solid var(--acao); outline-offset: 3px; }
+.mensagem__previa { display: flex; flex-direction: column; align-items: flex-start; background: var(--fundo-marca); color: var(--texto-sobre-marca); }
+.mensagem__previa :focus-visible { outline-color: var(--fundo); }
+.balao {
+  display: block; width: 100%; min-height: 12.5rem; margin: 1.25rem 0 1.75rem; padding: 1.375rem 1.5rem;
+  border-radius: 1.25rem 0.25rem 1.25rem 1.25rem; background: var(--fundo); color: var(--texto); font-size: 1.1875rem; line-height: 1.5;
+}
+.balao mark { background: var(--cobalto-100); color: inherit; border-radius: 0.2em; padding: 0 0.12em; }
+.mensagem__sigilo { margin-top: 1.5rem; font-size: 1rem; line-height: 1.5; color: var(--texto-sobre-marca-suave); max-width: 40ch; }
+
+/* ---------- Como funciona */
+.como__grade { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 7vw; margin-top: clamp(2rem, 4vw, 3.5rem); }
+.como__quadro { position: sticky; top: calc(var(--topo) + 5vh); align-self: start; display: grid; place-items: center; aspect-ratio: 1.12; border-radius: var(--canto-topo); background: var(--fundo-suave); transition: background-color 0.7s; }
+.encontro { width: 76%; overflow: visible; }
+.encontro g, .encontro__psi { transition: transform 0.9s var(--suave), fill 0.6s, stroke 0.6s, opacity 0.6s; }
+.encontro__psi { fill: none; stroke: var(--luz); stroke-width: 24; opacity: 0; }
+.encontro g { fill: var(--acao); }
+.encontro[data-etapa="1"] .encontro__voce { transform: translateX(-34px); }
+.encontro[data-etapa="1"] .encontro__felipe { transform: translateX(34px); fill: var(--cobalto-200); }
+.encontro[data-etapa="2"] .encontro__voce { transform: translateX(-17px); }
+.encontro[data-etapa="2"] .encontro__felipe { transform: translateX(17px); }
+.encontro[data-etapa="3"] .encontro__psi { opacity: 1; }
+.como__quadro:has([data-etapa="4"]) { background: var(--fundo-marca); }
+.encontro[data-etapa="4"] g { fill: var(--fundo); }
+.encontro[data-etapa="4"] .encontro__psi { opacity: 1; }
+.etapas { counter-reset: etapa; }
+.etapas li { counter-increment: etapa; display: grid; grid-template-columns: 4rem minmax(0, 1fr); padding-block: clamp(2rem, 6.5vh, 4rem); border-top: 1px solid var(--divisa); }
+.etapas li:first-child { border-top: 0; padding-top: 0.5rem; }
+.etapas li::before { content: counter(etapa); grid-row: span 2; font-size: 2.5rem; font-weight: 700; line-height: 0.9; letter-spacing: -0.03em; color: var(--texto-marca); }
+.etapas h3 { font-size: clamp(1.5rem, 2.1vw, 1.875rem); }
+.etapas p { margin-top: 0.75rem; color: var(--texto-suave); max-width: 46ch; }
+
+/* ---------- Felipe */
+.felipe .dupla { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+.foto { position: relative; overflow: hidden; min-height: 34rem; padding: 0; background: var(--cobalto-100); }
+.foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+.foto__vazia { display: none; }
+.foto--vazia img { display: none; }
+.foto--vazia .foto__vazia { display: block; position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--cobalto-200); }
+.foto__campo {
+  position: absolute; inset: auto 0 0; display: grid; justify-items: center; gap: 0.75rem;
+  padding: 1.5rem 1.5rem clamp(2.5rem, 5vw, 4rem); text-align: center; font-size: 1rem; line-height: 1.45;
+}
+.foto__campo p { max-width: 30ch; padding: 0.5rem 1rem; border-radius: 0.75rem; background: var(--fundo); }
+.foto__campo .botao { cursor: pointer; }
+.foto__campo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.foto__campo input:focus-visible + .botao { outline: 3px solid var(--acao); outline-offset: 3px; }
+.foto--solta { outline: 4px dashed var(--acao); outline-offset: -12px; }
+.felipe__texto { background: var(--fundo-suave); }
+.felipe__texto > h2 + p { margin-top: 1.5rem; }
+.felipe__texto > p + p { margin-top: 1rem; }
+.felipe__texto > p { max-width: 48ch; }
+.percurso { margin-top: 2.25rem; }
+.percurso li { position: relative; display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0 2.25rem; padding-bottom: 1.5rem; }
+.percurso li::before, .percurso li::after { content: ""; position: absolute; left: 7.625rem; }
+.percurso li::before { top: 0.45rem; width: 0.75rem; height: 0.75rem; margin-left: -0.375rem; border-radius: 50%; background: var(--acao); }
+.percurso li::after { top: 1.5rem; bottom: -0.15rem; width: 2px; margin-left: -1px; background: var(--divisa); }
+.percurso li:last-child::after { content: none; }
+.percurso__quando { font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.percurso h3 { font-size: 1.125rem; line-height: 1.4; }
+.percurso p { font-size: 1rem; line-height: 1.5; color: var(--texto-suave); }
+.felipe__texto > .felipe__registro { margin-top: 1rem; padding-bottom: 1rem; font-size: 1rem; }
+
+/* ---------- Dúvidas */
+.duvidas { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem 6vw; padding-bottom: var(--respiro); }
+.duvidas__titulo { position: sticky; top: calc(var(--topo) + 2rem); align-self: start; }
+.duvidas__titulo p { margin-top: 1.25rem; color: var(--texto-suave); }
+details { border-bottom: 1px solid var(--divisa); }
+details:first-child { border-top: 1px solid var(--divisa); }
+summary { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1.375rem 0; font-size: 1.25rem; font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; cursor: pointer; list-style: none; touch-action: manipulation; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 0.65rem; height: 0.65rem; margin-right: 0.35rem; border: solid var(--texto-marca); border-width: 0 2.5px 2.5px 0; transform: translateY(-0.2rem) rotate(45deg); transition: transform 0.25s var(--suave); }
+details[open] summary::after { transform: translateY(0.15rem) rotate(225deg); }
+summary:hover { color: var(--texto-marca); }
+details p { padding: 0 3rem 1.625rem 0; color: var(--texto-suave); }
+@supports (interpolate-size: allow-keywords) { /* abre com altura animada onde o navegador sabe fazer */
+  details { interpolate-size: allow-keywords; }
+  details::details-content { height: 0; overflow: clip; transition: height 0.32s var(--suave), content-visibility 0.32s allow-discrete; }
+  details[open]::details-content { height: auto; }
+}
+
+/* ---------- Convite final */
+.convite { background: radial-gradient(70% 80% at 70% 45%, var(--cobalto-500), var(--fundo-marca) 60%, var(--cobalto-700)); color: var(--texto-sobre-marca); }
+.convite :focus-visible, .rodape :focus-visible { outline-color: var(--fundo); }
+.convite__grade {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem 5vw; align-items: center;
+  max-width: calc(var(--largura) + var(--margem) * 2); min-height: min(48rem, 92svh); margin: 0 auto; padding: 6rem var(--margem);
+}
+.convite h2 { font-size: clamp(2.5rem, 4.8vw, 4.5rem); line-height: 1.03; }
+.convite__texto > p { margin: 1.5rem 0 2.25rem; font-size: 1.25rem; line-height: 1.5; color: var(--texto-sobre-marca-suave); max-width: 32ch; }
+.convite__texto > .convite__numero { margin: 1.5rem 0 0; font-size: 1rem; color: var(--texto-sobre-marca); }
+.convite__numero span { font-weight: 650; user-select: all; }
+.convite .cena__alvo { height: min(22rem, 44svh); margin-bottom: 6rem; }
+
+/* ---------- Rodapé */
+.rodape {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.5rem 6vw;
+  padding: 4rem max(var(--margem), (100vw - var(--largura)) / 2) max(4rem, env(safe-area-inset-bottom));
+  background: var(--fundo-rodape); color: var(--texto-sobre-marca); font-size: 1rem;
+}
+.rodape img { height: 4rem; width: auto; margin: 0 0 1.25rem -0.25rem; }
+.rodape h2 { font-size: 1.25rem; letter-spacing: -0.01em; line-height: 1.3; }
+.rodape__aviso p { margin-top: 0.5rem; color: var(--texto-rodape-suave); }
+.rodape a { padding: 0.35rem 0.25rem; margin-inline: -0.25rem; color: inherit; font-weight: 650; }
+
+/* ---------- WhatsApp flutuante
+   Só existe onde o topo não tem botão (celular) e só aparece quando nenhum botão do WhatsApp está na tela. */
+.flutuante {
+  position: fixed; z-index: 9; right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom));
+  display: none; place-items: center; width: 3.75rem; height: 3.75rem; border-radius: 50%;
+  background: var(--whatsapp); color: var(--texto-sobre-marca);
+  box-shadow: 0 0.375rem 1.25rem var(--sombra-flutuante);
+  visibility: hidden; opacity: 0; transform: scale(0.6);
+  transition: transform 0.22s var(--suave), opacity 0.18s, visibility 0.22s;
+}
+.flutuante--visivel { visibility: visible; opacity: 1; transform: none; }
+.flutuante svg { width: 2.125rem; height: 2.125rem; }
+.flutuante:hover { color: var(--texto-sobre-marca); }
+.flutuante:focus-visible { outline: 3px solid var(--acao); outline-offset: 4px; border-radius: 50%; box-shadow: 0 0 0 4px var(--fundo); }
+
+@media (max-width: 60rem) {
+  .topo__menu { display: none; }
+  .abertura__grade { grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 0; padding-bottom: 0; }
+  .abertura .cena__alvo { height: min(17rem, 34svh); margin: 1.5rem 0 11rem; }
+  .abertura::after { height: 12%; }
+  .mensagem .dupla, .felipe .dupla { grid-template-columns: minmax(0, 1fr); }
+  .dupla__lado--esq { border-radius: var(--canto-topo) var(--canto-topo) var(--canto-dentro) var(--canto-dentro); }
+  .dupla__lado--dir { border-radius: var(--canto-dentro) var(--canto-dentro) var(--canto-fora) var(--canto-topo); }
+  .mensagem__escolhas { padding-bottom: 2.25rem; }
+  .balao { min-height: 0; }
+  .foto { min-height: 0; aspect-ratio: 4 / 4.6; }
+  .como__grade { grid-template-columns: minmax(0, 1fr); }
+  .como__quadro { top: var(--topo); z-index: 1; aspect-ratio: auto; height: 11rem; margin-bottom: 2rem; box-shadow: 0 0 0 1.25rem var(--fundo); }
+  .encontro { width: auto; height: 9rem; }
+  .duvidas { grid-template-columns: minmax(0, 1fr); }
+  .duvidas__titulo { position: static; }
+  .convite__grade { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 5rem 0; }
+  .convite .cena__alvo { height: 14rem; margin: 3rem 0 8rem; }
+  .rodape { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 40rem) {
+  :root { --topo: 4.25rem; }
+  .topo__logo img { height: 2.875rem; }
+  .topo__acao { display: none; }
+  .flutuante { display: grid; }
+  .rodape { padding-bottom: 7rem; } /* espaço para o WhatsApp flutuante não cobrir o 188 e o 192 */
+  .acoes .botao, .mensagem__previa .botao, .convite .botao { width: 100%; }
+  .acoes .ligacao { margin-inline: auto; }
+  .percurso li { grid-template-columns: minmax(0, 1fr); padding-left: 1.75rem; }
+  .percurso li::before, .percurso li::after { left: 0.375rem; }
+  .percurso__quando { color: var(--texto-marca); }
+  .etapas li { grid-template-columns: 3rem minmax(0, 1fr); }
+  details p { padding-right: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
+@media (forced-colors: active) { .botao, .mensagem label span { border-color: ButtonText; } .mensagem input:checked + span { background: Highlight; color: HighlightText; } }

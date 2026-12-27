@@ -1,0 +1,34 @@
+/* Único arquivo com valores de cor. Marca: cobalto, branco e preto.
+   Os componentes usam só os nomes de função (segundo bloco). */
+:root {
+  --cobalto-50: #f1f6ff;
+  --cobalto-100: #dbe8ff;
+  --cobalto-200: #c3d8ff;
+  --cobalto-300: #95bbff;
+  --cobalto-500: #3271ee;
+  --cobalto-600: #1554cf; /* cor do logo */
+  --cobalto-700: #0741af;
+  --cobalto-800: #012f8c;
+  --cinza-700: #434c5e;   /* cinza puxado para o cobalto */
+  --branco: #ffffff;
+  --preto: #000000;
+  --whatsapp: #25d366;    /* verde oficial do WhatsApp, só no ícone flutuante */
+  --sombra-flutuante: rgb(1 47 140 / 0.28);
+
+  --fundo: var(--branco);
+  --fundo-suave: var(--cobalto-50);
+  --fundo-marca: var(--cobalto-600);
+  --fundo-rodape: var(--preto);
+  --texto: var(--preto);
+  --texto-suave: var(--cinza-700);
+  --texto-marca: var(--cobalto-600);
+  --texto-sobre-marca: var(--branco);
+  --texto-sobre-marca-suave: var(--cobalto-100);
+  --texto-rodape-suave: var(--cobalto-200);
+  --divisa: var(--cobalto-200);
+  --contorno: var(--cobalto-500); /* contorno de controle: 4,4:1 no branco */
+  --acao: var(--cobalto-600);
+  --acao-forte: var(--cobalto-700);
+  --acao-clara-ativa: var(--cobalto-100);
+  --luz: var(--cobalto-300);
+}

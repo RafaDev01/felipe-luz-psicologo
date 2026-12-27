@@ -1,0 +1,14 @@
+# Repositório público: dados pessoais e anotações internas ficam só no computador
+*.pdf
+CLAUDE.md
+CLAUDE.local.md
+arquivo/
+
+# Ferramentas de trabalho
+.claude/
+skills-lock.json
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store

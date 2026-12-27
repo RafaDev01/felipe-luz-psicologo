@@ -1,0 +1,15 @@
+/* Sem JavaScript: some o que depende dele e entra a imagem parada da cena */
+.topo { position: absolute; left: 0; right: 0; }
+.flutuante { visibility: visible; opacity: 1; transform: none; }
+.mensagem__escolhas { display: none; }
+.mensagem .dupla { grid-template-columns: minmax(0, 1fr); }
+.cena .cena__alvo { position: relative; container-type: size; }
+.cena .cena__alvo::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; top: 50%;
+  width: calc(min(100cqw, 110cqh) * 2.6); aspect-ratio: 1; transform: translate(-50%, -50%);
+  background: url("../imagens/cena-clara.webp") center / contain no-repeat;
+  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent); mask-image: radial-gradient(closest-side, #000 62%, transparent);
+}
+.cena[data-cena="cobalto"] .cena__alvo::before { background-image: url("../imagens/cena-cobalto.webp"); }
+.encontro__psi { opacity: 1; }
+.encontro[data-etapa="1"] g.encontro__voce, .encontro[data-etapa="1"] g.encontro__felipe { transform: none; fill: var(--acao); }
