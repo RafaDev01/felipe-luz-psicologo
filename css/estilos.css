@@ -44,9 +44,6 @@ main:focus { outline: none; } /* recebe foco só pelo atalho "Ir para o conteúd
 .pular { position: fixed; left: 1rem; top: -6rem; z-index: 20; padding: 0.75rem 1.25rem; border-radius: 0.5rem; background: var(--fundo); }
 .pular:focus { top: 1rem; }
 
-/* Dado que falta o cliente confirmar. Tirar a classe ao preencher. */
-.pendente { border: 2px dashed currentColor; border-radius: 0.375rem; padding: 0 0.4em; white-space: nowrap; }
-
 /* ---------- Botões */
 .botao {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.65rem;
@@ -180,7 +177,7 @@ main:focus { outline: none; } /* recebe foco só pelo atalho "Ir para o conteúd
 
 /* ---------- Felipe */
 .felipe .dupla { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
-.foto { position: relative; overflow: hidden; min-height: 34rem; padding: 0; background: var(--cobalto-100); }
+.foto { position: relative; overflow: hidden; aspect-ratio: 1 / 1.1; place-self: stretch; padding: 0; background: var(--cobalto-100); }
 .foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
 .foto__vazia { display: none; }
 .foto--vazia img { display: none; }
@@ -194,20 +191,11 @@ main:focus { outline: none; } /* recebe foco só pelo atalho "Ir para o conteúd
 .foto__campo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .foto__campo input:focus-visible + .botao { outline: 3px solid var(--acao); outline-offset: 3px; }
 .foto--solta { outline: 4px dashed var(--acao); outline-offset: -12px; }
-.felipe__texto { background: var(--fundo-suave); }
+.felipe__texto { display: flex; flex-direction: column; justify-content: center; background: var(--fundo-suave); }
 .felipe__texto > h2 + p { margin-top: 1.5rem; }
 .felipe__texto > p + p { margin-top: 1rem; }
 .felipe__texto > p { max-width: 48ch; }
-.percurso { margin-top: 2.25rem; }
-.percurso li { position: relative; display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0 2.25rem; padding-bottom: 1.5rem; }
-.percurso li::before, .percurso li::after { content: ""; position: absolute; left: 7.625rem; }
-.percurso li::before { top: 0.45rem; width: 0.75rem; height: 0.75rem; margin-left: -0.375rem; border-radius: 50%; background: var(--acao); }
-.percurso li::after { top: 1.5rem; bottom: -0.15rem; width: 2px; margin-left: -1px; background: var(--divisa); }
-.percurso li:last-child::after { content: none; }
-.percurso__quando { font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.percurso h3 { font-size: 1.125rem; line-height: 1.4; }
-.percurso p { font-size: 1rem; line-height: 1.5; color: var(--texto-suave); }
-.felipe__texto > .felipe__registro { margin-top: 1rem; padding-bottom: 1rem; font-size: 1rem; }
+.felipe__texto > .felipe__registro { margin-top: 2rem; font-size: 1rem; }
 
 /* ---------- Dúvidas */
 .duvidas { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem 6vw; padding-bottom: var(--respiro); }
@@ -276,7 +264,7 @@ details p { padding: 0 3rem 1.625rem 0; color: var(--texto-suave); }
   .dupla__lado--dir { border-radius: var(--canto-dentro) var(--canto-dentro) var(--canto-fora) var(--canto-topo); }
   .mensagem__escolhas { padding-bottom: 2.25rem; }
   .balao { min-height: 0; }
-  .foto { min-height: 0; aspect-ratio: 4 / 4.6; }
+  .foto { aspect-ratio: 4 / 4.6; }
   .como__grade { grid-template-columns: minmax(0, 1fr); }
   .como__quadro { top: var(--topo); z-index: 1; aspect-ratio: auto; height: 11rem; margin-bottom: 2rem; box-shadow: 0 0 0 1.25rem var(--fundo); }
   .encontro { width: auto; height: 9rem; }
@@ -294,9 +282,6 @@ details p { padding: 0 3rem 1.625rem 0; color: var(--texto-suave); }
   .rodape { padding-bottom: 7rem; } /* espaço para o WhatsApp flutuante não cobrir o 188 e o 192 */
   .acoes .botao, .mensagem__previa .botao, .convite .botao { width: 100%; }
   .acoes .ligacao { margin-inline: auto; }
-  .percurso li { grid-template-columns: minmax(0, 1fr); padding-left: 1.75rem; }
-  .percurso li::before, .percurso li::after { left: 0.375rem; }
-  .percurso__quando { color: var(--texto-marca); }
   .etapas li { grid-template-columns: 3rem minmax(0, 1fr); }
   details p { padding-right: 0; }
 }

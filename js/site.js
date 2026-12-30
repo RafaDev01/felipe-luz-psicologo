@@ -36,11 +36,15 @@
 
   /* ---------- WhatsApp flutuante: aparece só quando nenhum botão do WhatsApp está na tela */
   const flutuante = $(".flutuante"), naTela = new Set();
-  const vigia = new IntersectionObserver((itens) => {
+  const confere = (itens) => {
     itens.forEach((i) => naTela[i.isIntersecting ? "add" : "delete"](i.target));
     flutuante.classList.toggle("flutuante--visivel", !naTela.size);
-  }, { rootMargin: `-${topo.offsetHeight}px 0px 0px` }); // o que está atrás do topo não conta como visto
+  };
+  const vigia = new IntersectionObserver(confere, { rootMargin: `-${topo.offsetHeight}px 0px 0px` }); // o que está atrás do topo não conta como visto
   $$('main .botao[href*="wa.me"]').forEach((b) => vigia.observe(b));
+  // Também sai enquanto o 188 e o 192 passam pela faixa de baixo da tela, onde o ícone fica
+  const emergencia = new IntersectionObserver(confere, { rootMargin: "-85% 0px 0px" });
+  $$('a[href^="tel:"]').forEach((a) => emergencia.observe(a));
 
   /* ---------- Como funciona: o desenho acompanha a etapa que está no meio da tela */
   const encontro = $(".encontro"), passos = $$(".etapas li");
